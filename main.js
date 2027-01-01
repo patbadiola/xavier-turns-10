@@ -10,8 +10,13 @@ const showHero = () => root.classList.add("ready");
 const arenaReady = new Promise((done) => addEventListener("scene-ready", () => { root.classList.add("has3d"); done(); }, { once: true }));
 addEventListener("badge-landed", showHero);
 
-// The guide goes away as soon as the guest scrolls, and returns at the top
-addEventListener("scroll", () => document.querySelector(".down").classList.toggle("gone", scrollY > 60), { passive: true });
+// The guide goes away as soon as the guest scrolls, and returns at the top.
+// On narrow screens the music button steps aside when the RSVP form slides under it.
+addEventListener("scroll", () => {
+  document.querySelector(".down").classList.toggle("gone", scrollY > 60);
+  const box = form.getBoundingClientRect();
+  $("sound").classList.toggle("aside", box.top < 76 && box.bottom > 10);
+}, { passive: true });
 
 // Music starts with the guest's tap, because browsers block it before one. It rests while the page is in the background.
 let music = false;

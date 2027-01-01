@@ -143,6 +143,7 @@ dialog p { margin-bottom: 20px; font-size: 18px; overflow-wrap: anywhere; }
 dialog .button { width: 100%; margin-bottom: 16px; }
 
 @media (max-width: 800px) {
+  .sound.aside { visibility: hidden; }
   section { padding-inline: 16px; }
   .half { --cut: 18px; padding: 6px; } .half > div { padding: 20px 2px; }
   .half.yellow > div { padding-right: 14px; } .half.purple > div { padding-left: 14px; }
