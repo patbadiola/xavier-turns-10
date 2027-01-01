@@ -135,13 +135,37 @@ for (const d of document.querySelectorAll("dialog")) d.addEventListener("click",
 // answer, and a different name is always a new guest.
 let ids = {};
 try { ids = JSON.parse(localStorage.getItem("rsvp-ids")) || {}; } catch {}
+const keyOf = (name) => name.toLowerCase().replace(/\s+/g, " ");
 function idFor(name) {
-  const key = name.toLowerCase().replace(/\s+/g, " ");
+  const key = keyOf(name);
   if (!Object.hasOwn(ids, key)) ids[key] = crypto.randomUUID();
   try { localStorage.setItem("rsvp-ids", JSON.stringify(ids)); } catch {}
   return ids[key];
 }
+// Someone a guest brings gets a line of their own, "Maria (with Juan)", so the totals count heads.
+// This device remembers that name, so the line turns to Not going if the guest's answer changes.
+let brought = {};
+try { brought = JSON.parse(localStorage.getItem("rsvp-brought")) || {}; } catch {}
+async function saveRsvp(name, going, plus) {
+  const key = keyOf(name), extra = plus || brought[key];
+  const asks = [askServer({ action: "rsvp", id: idFor(name), name, going })];
+  if (extra) {
+    brought[key] = extra;
+    try { localStorage.setItem("rsvp-brought", JSON.stringify(brought)); } catch {}
+    // The guest list takes names up to 60 characters
+    const line = `${extra} (with ${name.slice(0, 52 - extra.length).trim()})`;
+    asks.push(askServer({ action: "rsvp", id: idFor(`${name} +1`), name: line, going: Boolean(plus) }));
+  }
+  await Promise.all(asks);
+}
+
 const form = $("form");
+function showPlus() {
+  $("plus-one").hidden = form.elements.going.value === "no";
+  $("plus-field").hidden = !$("bringing").checked;
+}
+form.onchange = showPlus;
+$("bringing").onclick = () => { showPlus(); if ($("bringing").checked) $("plus").focus(); };
 form.onsubmit = async (e) => {
   e.preventDefault();
   const name = $("guest").value.trim();
@@ -149,15 +173,19 @@ form.onsubmit = async (e) => {
   $("guest").setAttribute("aria-invalid", String(!name));
   if (!name) { $("error").textContent = "Type the guest’s name first."; $("guest").focus(); return; }
   if (!pick) { $("error").textContent = "Choose Going or Not going."; return; }
+  const plus = pick === "yes" && $("bringing").checked ? $("plus").value.trim().replace(/\s+/g, " ") : "";
+  const noPlus = pick === "yes" && $("bringing").checked && !plus;
+  $("plus").setAttribute("aria-invalid", String(noPlus));
+  if (noPlus) { $("error").textContent = "Type the name of the person you’re bringing."; $("plus").focus(); return; }
   $("error").textContent = "";
   $("save").disabled = true;
   $("save").textContent = "Saving…";
   try {
     const going = pick === "yes";
-    await askServer({ action: "rsvp", id: idFor(name), name, going });
+    await saveRsvp(name, going, plus);
     $("sent-title").textContent = going ? "You’re on the team!" : "Response sent";
     $("sent-text").textContent = going
-      ? `${name}, your response was sent: Going. See you on January 27 at 4 PM.`
+      ? `${plus ? `${name} and ${plus}` : name}, your response was sent: Going. See you on January 27 at 4 PM.`
       : `${name}, your response was sent: Not going. We’ll miss you at the party.`;
     $("sent").returnValue = "";
     $("sent").showModal();
@@ -172,5 +200,6 @@ form.onsubmit = async (e) => {
 $("sent").onclose = () => {
   if ($("sent").returnValue !== "another") return;
   form.reset();
+  showPlus();
   $("guest").focus();
 };
