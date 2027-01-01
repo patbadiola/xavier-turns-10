@@ -57,8 +57,6 @@ main:focus { outline: 0; box-shadow: none; }
 .invite > div { grid-row: 3; padding-top: 26px; display: grid; gap: 16px; justify-items: center; align-content: start; }
 .invite p { font: clamp(20px, min(5vw, 5vh), 32px)/1.15 var(--display); }
 .invite .button { font-size: clamp(25px, 5vw, 32px); padding-inline: 36px; }
-.invite .quiet { background: var(--ink); border-radius: 12px; }
-html:not(.calm) #enter-calm { display: none; }
 .open .invite { opacity: 0; transform: scale(1.25); }
 .gate img { width: var(--w); animation: pop .6s cubic-bezier(.2, 1.5, .4, 1) both, pulse 1.1s .7s ease-in-out infinite alternate; }
 @keyframes pop { from { transform: scale(0); } }
@@ -90,7 +88,7 @@ html:not(.calm) #enter-calm { display: none; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; width: min(1080px, 100%); perspective: 1200px; }
 figure { border: 8px solid var(--ink); border-radius: 26px; overflow: hidden; background: var(--ink); aspect-ratio: 4 / 5; }
 figure:nth-child(1) { rotate: -3deg; } figure:nth-child(2) { translate: 0 -18px; } figure:nth-child(3) { rotate: 3deg; }
-figure img { width: 100%; height: 100%; object-fit: cover; border-radius: 17px; }
+figure :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 17px; }
 
 .plate { border: 8px solid var(--ink); border-radius: 30px; padding: clamp(22px, 4vw, 40px); }
 .plate.purple { background: var(--purple); color: #fff; }
@@ -142,9 +140,10 @@ dialog .button { width: 100%; margin-bottom: 16px; }
   section { padding-inline: 16px; }
   .half { --cut: 18px; padding: 6px; } .half > div { padding: 20px 2px; }
   .half.yellow > div { padding-right: 14px; } .half.purple > div { padding-left: 14px; }
-  .cards { grid-template-columns: 1fr 1fr; gap: 16px; }
-  figure:nth-child(1) { grid-column: 1 / -1; aspect-ratio: 1; }
-  figure:nth-child(2) { translate: none; rotate: 2deg; }
+  .cards { grid-template-columns: 1fr; gap: 14px; }
+  figure { width: min(76%, 380px); }
+  figure:nth-child(2) { translate: none; justify-self: center; }
+  figure:nth-child(3) { justify-self: end; }
   .venue, .attire { grid-template-columns: minmax(0, 1fr); }
   .venue .plate { margin: -36px 10px 0; }
   .wear { grid-template-columns: repeat(3, minmax(0, 1fr)); }

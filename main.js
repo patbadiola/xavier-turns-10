@@ -10,8 +10,10 @@ const showHero = () => root.classList.add("ready");
 const arenaReady = new Promise((done) => addEventListener("scene-ready", () => { root.classList.add("has3d"); done(); }, { once: true }));
 addEventListener("badge-landed", showHero);
 
-async function enter(calm) {
-  $("enter").disabled = $("enter-calm").disabled = true;
+async function enter() {
+  let calm = false; // only a guest who turned motion off in the footer gets the still page
+  try { calm = localStorage.getItem("motion") === "off"; } catch {}
+  $("enter").disabled = true;
   $("enter").textContent = "Loading…";
   root.classList.toggle("calm", calm);
   // A phone that cannot load the 3D arena still gets the invitation
@@ -21,15 +23,15 @@ async function enter(calm) {
   document.querySelector("main").focus({ preventScroll: true });
   dispatchEvent(new Event("gates-open"));
   if (calm || !root.classList.contains("has3d")) showHero();
-  if (!calm) startMotion();
+  if (calm) for (const clip of document.querySelectorAll("video")) clip.controls = true;
+  else startMotion();
   $("motion").textContent = calm ? "Turn motion on" : "Turn motion off";
   $("motion").onclick = () => {
     try { calm ? localStorage.removeItem("motion") : localStorage.setItem("motion", "off"); } catch {}
     location.replace(location.pathname);
   };
 }
-$("enter").onclick = () => enter(false);
-$("enter-calm").onclick = () => enter(true);
+$("enter").onclick = enter;
 
 // Countdown, always in Philippine time
 const start = new Date("2027-01-27T16:00:00+08:00");
@@ -50,6 +52,12 @@ tick();
 setInterval(tick, 1000);
 
 function startMotion() {
+  // The clips only run while on screen, which keeps the match smooth
+  const clips = new IntersectionObserver((seen) => {
+    for (const { target, isIntersecting } of seen) isIntersecting ? target.play().catch((e) => { if (e.name === "NotAllowedError") target.controls = true; }) : target.pause();
+  });
+  for (const clip of document.querySelectorAll("video")) clips.observe(clip);
+
   // Mouse-wheel steps become one glide. Touch keeps the phone's own scrolling.
   if (window.Lenis) {
     const lenis = new Lenis({ autoRaf: true, lerp: 0.12 });
