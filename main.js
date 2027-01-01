@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
-const behind = document.querySelectorAll("main, footer, .jump, .sound");
+const behind = document.querySelectorAll("main, footer, .jump, .sound, .down");
 
 // The invitation gate. Everything behind it waits until the guest enters.
 history.scrollRestoration = "manual";
@@ -9,6 +9,9 @@ for (const el of behind) el.inert = true;
 const showHero = () => root.classList.add("ready");
 const arenaReady = new Promise((done) => addEventListener("scene-ready", () => { root.classList.add("has3d"); done(); }, { once: true }));
 addEventListener("badge-landed", showHero);
+
+// The guide goes away as soon as the guest scrolls, and returns at the top
+addEventListener("scroll", () => document.querySelector(".down").classList.toggle("gone", scrollY > 60), { passive: true });
 
 // Music starts with the guest's tap, because browsers block it before one. It rests while the page is in the background.
 let music = false;
@@ -74,9 +77,9 @@ function startMotion() {
   // Mouse-wheel steps become one glide. Touch keeps the phone's own scrolling.
   if (window.Lenis) {
     const lenis = new Lenis({ autoRaf: true, lerp: 0.12 });
-    for (const link of document.querySelectorAll('a[href="#rsvp"]')) link.onclick = (e) => {
+    for (const link of document.querySelectorAll('a[href="#rsvp"], .down')) link.onclick = (e) => {
       e.preventDefault();
-      lenis.scrollTo("#rsvp", { duration: 2.4, easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2) });
+      lenis.scrollTo(link.getAttribute("href"), { duration: link.className === "down" ? 1.2 : 2.4, easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2) });
     };
   }
 

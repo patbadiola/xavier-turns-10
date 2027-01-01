@@ -60,13 +60,17 @@ main:focus { outline: 0; box-shadow: none; }
 .invite .button { font-size: clamp(25px, 5vw, 32px); padding-inline: 36px; }
 .open .invite { opacity: 0; transform: scale(1.25); }
 .gate img { width: var(--w); animation: pop .6s cubic-bezier(.2, 1.5, .4, 1) both, pulse 1.1s .7s ease-in-out infinite alternate; }
+.down { position: fixed; z-index: 4; bottom: 18px; left: 50%; translate: -50%; display: grid; justify-items: center; gap: 2px; padding: 8px 20px 14px; font: 20px/1.2 var(--display); white-space: nowrap; color: #fff; background: var(--ink); border-radius: 13px; text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; animation: nudge .7s ease-in-out infinite alternate; }
+.down::after { content: ""; width: 12px; height: 12px; border: solid var(--yellow); border-width: 0 4px 4px 0; rotate: 45deg; }
+.ready .down:not(.gone) { opacity: 1; visibility: visible; transition-delay: .6s; }
+@keyframes nudge { to { transform: translateY(8px); } }
 @keyframes pop { from { transform: scale(0); } }
 @keyframes pulse { to { transform: scale(1.04); } }
 .open .gate.left { transform: translateX(calc(-60% - 24vh)); }
 .open .gate.right { transform: translateX(calc(60% + 24vh)); }
 .open #intro { visibility: hidden; transition: visibility 0s 1s; }
 
-#hero { justify-content: flex-end; padding-bottom: 44px; text-align: center; }
+#hero { justify-content: flex-end; padding-bottom: 112px; text-align: center; }
 .hero-text { transition: opacity .5s, transform .7s cubic-bezier(.2, 1.4, .4, 1); opacity: 0; transform: translateY(60px) scale(.9); }
 .ready .hero-text { opacity: 1; transform: none; }
 .hero-text p { font-weight: 700; font-size: clamp(18px, 2.3vw, 24px); -webkit-text-stroke-width: 6px; }
