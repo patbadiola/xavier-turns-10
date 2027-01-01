@@ -45,6 +45,8 @@
 </div>
 
 <a class="jump" href="#rsvp">RSVP</a>
+<button class="sound" id="sound" type="button">Mute music</button>
+<audio id="music" src="audio/lobby.m4a" loop preload="auto"></audio>
 
 <main tabindex="-1">
   <section id="hero">
@@ -71,9 +73,9 @@
   <section id="photos">
     <h2>Player one: Xavier</h2>
     <div class="cards">
-      <figure data-from="left"><video src="photos/video-left.mp4" poster="photos/photo-1.jpg" muted loop playsinline preload="metadata" aria-label="Xavier looks down, then smiles at the camera"></video></figure>
+      <figure data-from="left"><img src="photos/photo-1.jpg" data-clip="photos/clip-left.avif" alt="Xavier looks down, then smiles at the camera"></figure>
       <figure data-from="up"><img src="photos/photo-2.jpg" alt="Xavier sitting in a garden, giving two thumbs up"></figure>
-      <figure data-from="right"><video src="photos/video-right.mp4" poster="photos/photo-3.jpg" muted loop playsinline preload="metadata" aria-label="Xavier looking out at the sea from a beach hut"></video></figure>
+      <figure data-from="right"><img src="photos/photo-3.jpg" data-clip="photos/clip-right.avif" alt="Xavier looking out at the sea from a beach hut"></figure>
     </div>
   </section>
 

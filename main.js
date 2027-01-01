@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
-const behind = document.querySelectorAll("main, footer, .jump");
+const behind = document.querySelectorAll("main, footer, .jump, .sound");
 
 // The invitation gate. Everything behind it waits until the guest enters.
 history.scrollRestoration = "manual";
@@ -10,7 +10,19 @@ const showHero = () => root.classList.add("ready");
 const arenaReady = new Promise((done) => addEventListener("scene-ready", () => { root.classList.add("has3d"); done(); }, { once: true }));
 addEventListener("badge-landed", showHero);
 
+// Music starts with the guest's tap, because browsers block it before one. It rests while the page is in the background.
+let music = false;
+function playMusic() {
+  if (music && !document.hidden) $("music").play().catch((e) => { if (e.name !== "AbortError") { music = false; playMusic(); } });
+  else $("music").pause();
+  $("sound").textContent = music ? "Mute music" : "Play music";
+}
+$("sound").onclick = () => { music = !music; playMusic(); };
+document.addEventListener("visibilitychange", playMusic);
+
 async function enter() {
+  music = true;
+  playMusic();
   let calm = false; // only a guest who turned motion off in the footer gets the still page
   try { calm = localStorage.getItem("motion") === "off"; } catch {}
   $("enter").disabled = true;
@@ -23,8 +35,7 @@ async function enter() {
   document.querySelector("main").focus({ preventScroll: true });
   dispatchEvent(new Event("gates-open"));
   if (calm || !root.classList.contains("has3d")) showHero();
-  if (calm) for (const clip of document.querySelectorAll("video")) clip.controls = true;
-  else startMotion();
+  if (!calm) startMotion();
   $("motion").textContent = calm ? "Turn motion on" : "Turn motion off";
   $("motion").onclick = () => {
     try { calm ? localStorage.removeItem("motion") : localStorage.setItem("motion", "off"); } catch {}
@@ -52,11 +63,13 @@ tick();
 setInterval(tick, 1000);
 
 function startMotion() {
-  // The clips only run while on screen, which keeps the match smooth
-  const clips = new IntersectionObserver((seen) => {
-    for (const { target, isIntersecting } of seen) isIntersecting ? target.play().catch((e) => { if (e.name === "NotAllowedError") target.controls = true; }) : target.pause();
-  });
-  for (const clip of document.querySelectorAll("video")) clips.observe(clip);
+  // The clips are animated pictures, not videos: two videos on the page made Chrome drop the match to 30 fps and stutter.
+  // A browser that cannot show one keeps the still photo.
+  for (const photo of document.querySelectorAll("[data-clip]")) {
+    const still = photo.src;
+    photo.onerror = () => { photo.onerror = null; photo.src = still; };
+    photo.src = photo.dataset.clip;
+  }
 
   // Mouse-wheel steps become one glide. Touch keeps the phone's own scrolling.
   if (window.Lenis) {
